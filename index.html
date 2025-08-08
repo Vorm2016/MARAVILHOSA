@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudo Interativo: A Graça de Deus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Serene Harmony -->
+    <!-- Application Structure Plan: A thematic, single-page journey designed for progressive learning. It starts with a broad definition (O que é?), moves to detailed exploration via interactive cards (A Natureza da Graça), clarifies distinctions through a visual comparison (Graça vs. Misericórdia), provides a powerful data-driven contrast (Graça Divina vs. Perdão Humano chart), and concludes with personal engagement (Reflexão). This structure breaks down complex theology into digestible, interactive modules, fostering exploration over passive reading, which is ideal for a student audience. -->
+    <!-- Visualization & Content Choices: 
+        1. Report Info: 10 characteristics of Grace -> Goal: Organize/Inform -> Viz: Interactive Cards (HTML/JS) -> Interaction: Click to reveal details -> Justification: Breaks down a long list into focused, user-driven exploration, enhancing retention.
+        2. Report Info: Grace vs. Presidential Pardon table -> Goal: Compare -> Viz: Horizontal Bar Chart (Chart.js/Canvas) -> Interaction: Hover for tooltips with details -> Justification: Visually dramatizes the vast superiority of God's grace over human pardon, making the abstract comparison concrete and memorable.
+        3. Report Info: Grace vs. Mercy definitions -> Goal: Compare -> Viz: Side-by-side columns (HTML/Tailwind) -> Interaction: None -> Justification: A clean, direct, and easily scannable layout for a fundamental distinction.
+        CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFFAF0; /* FloralWhite - warm neutral */
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #D97706; /* amber-600 */
+            border-bottom-color: #D97706;
+        }
+        .card {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+        }
+        .card.active {
+            border-color: #D97706;
+            transform: translateY(-2px);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; /* Base height for mobile */
+            max-height: 50vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px; /* Height for medium screens */
+            }
+        }
+        @media (min-width: 1024px) {
+            .chart-container {
+                height: 500px; /* Height for large screens */
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm" id="main-header">
+        <nav class="container mx-auto px-6 py-3">
+            <ul class="flex justify-center space-x-4 sm:space-x-8">
+                <li><a href="#intro" class="nav-link text-sm sm:text-base font-semibold text-gray-600 border-b-2 border-transparent pb-1">Início</a></li>
+                <li><a href="#nature" class="nav-link text-sm sm:text-base font-semibold text-gray-600 border-b-2 border-transparent pb-1">A Natureza da Graça</a></li>
+                <li><a href="#comparison" class="nav-link text-sm sm:text-base font-semibold text-gray-600 border-b-2 border-transparent pb-1">Comparações</a></li>
+                <li><a href="#reflection" class="nav-link text-sm sm:text-base font-semibold text-gray-600 border-b-2 border-transparent pb-1">Reflexão</a></li>
+                <li><a href="https://ebdimwes.web.app/?" class="nav-link-external text-sm sm:text-base font-semibold text-gray-600 border-b-2 border-transparent pb-1" target="_blank">Voltar EBD</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-8 sm:py-12">
+
+        <section id="intro" class="text-center min-h-[60vh] flex flex-col justify-center items-center">
+            <h1 class="text-4xl md:text-6xl font-bold text-amber-700 mb-4">A Graça de Deus</h1>
+            <p class="max-w-3xl mx-auto text-lg md:text-xl text-gray-700 mb-6">
+                A graça é o favor imerecido de Deus. É Ele nos abençoando quando merecíamos o contrário. É a Sua bondade e benevolência para com a humanidade, um presente que transforma tudo.
+            </p>
+            <blockquote class="max-w-2xl mx-auto text-center border-l-4 border-amber-500 pl-4 italic text-gray-600">
+                “Porque pela graça sois salvos, mediante a fé; e isto não vem de vós; é dom de Deus.”
+                <cite class="block not-italic mt-2 text-sm">Efésios 2:8</cite>
+            </blockquote>
+        </section>
+
+        <section id="nature" class="py-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800">A Natureza da Graça</h2>
+                <p class="mt-4 max-w-2xl mx-auto text-gray-600">A graça de Deus não é apenas um conceito, mas uma força real e ativa com múltiplas facetas. Explore abaixo as características da graça e como ela opera em nossas vidas. Clique em cada cartão para ver os detalhes.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                <div class="col-span-12 md:col-span-4">
+                    <div id="cards-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-4">
+                    </div>
+                </div>
+                <div class="col-span-12 md:col-span-8">
+                    <div id="details-panel" class="bg-white p-6 rounded-lg shadow-lg min-h-[300px] sticky top-24">
+                        <p class="text-gray-500 text-center flex items-center justify-center h-full">Selecione um cartão para ver os detalhes...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="comparison" class="py-16 bg-amber-50 rounded-xl">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Graça em Perspectiva</h2>
+                <p class="mt-4 max-w-2xl mx-auto text-gray-600">Para entender a profundidade da graça divina, é útil compará-la com outros conceitos. Veja como a graça se distingue da misericórdia e de um perdão humano, como o presidencial.</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-16">
+                <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                    <h3 class="text-2xl font-bold text-sky-700 mb-3">Misericórdia</h3>
+                    <p class="text-6xl mb-4">🙏</p>
+                    <p class="text-gray-700">É Deus **não nos dar** a punição que merecemos. É o ato de reter um castigo justo.</p>
+                    <p class="mt-2 text-sm text-gray-500">(Tito 3:5)</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                    <h3 class="text-2xl font-bold text-amber-700 mb-3">Graça</h3>
+                    <p class="text-6xl mb-4">🎁</p>
+                    <p class="text-gray-700">É Deus **nos dar** a bênção que não merecemos. É o ato de conceder um favor imerecido.</p>
+                     <p class="mt-2 text-sm text-gray-500">(Efésios 2:8)</p>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-2xl font-bold text-center mb-6">Graça Divina vs. Perdão Humano</h3>
+                <div class="chart-container">
+                    <canvas id="graceComparisonChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="reflection" class="py-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Reflexão e Aplicação</h2>
+                <p class="mt-4 max-w-2xl mx-auto text-gray-600">A graça de Deus nos convida a uma resposta. Use as perguntas abaixo para refletir em grupo ou individualmente e considere os passos práticos para viver uma vida moldada pela graça.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-bold mb-4 text-amber-700">💬 Perguntas para Reflexão</h3>
+                    <ul class="space-y-3 list-disc list-inside text-gray-700">
+                        <li>Você consegue identificar momentos da sua vida em que experimentou a graça de Deus?</li>
+                        <li>Por que é importante entender que a graça de Deus não depende das nossas obras?</li>
+                        <li>Como podemos viver de forma grata e responsável por causa da graça que recebemos?</li>
+                        <li>Você já compartilhou essa graça com alguém? Como pode fazer isso?</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-bold mb-4 text-sky-700">🪔 Aplicação Prática</h3>
+                    <ul class="space-y-3 list-decimal list-inside text-gray-700">
+                        <li><span class="font-semibold">Reconheça</span> que você não merece a salvação, mas ela está disponível gratuitamente.</li>
+                        <li><span class="font-semibold">Receba pela fé</span> o perdão que só Jesus pode oferecer.</li>
+                        <li><span class="font-semibold">Viva</span> como alguém alcançado pela graça, refletindo isso em atitudes, palavras e amor ao próximo.</li>
+                        <li><span class="font-semibold">Compartilhe</span> essa boa notícia com outros!</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-6 bg-gray-800 text-white">
+        <p>&copy; 2025 | 📞 Suporte: ebd.estradasaudade@gmail.com
+📅 EBD – Coordenação: Volnei R. Mariano</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const graceData = [
+                { title: 'Salva', icon: '🛡️', verse: 'Efésios 2:8', description: 'Não há salvação fora da graça. Ela é o meio pelo qual Deus reconcilia o pecador consigo mesmo.' },
+                { title: 'Coopera', icon: '🤝', verse: '1 Coríntios 15:10', description: 'A graça coopera com nossa fé e obediência. Ela não anula nosso esforço, mas nos capacita a viver uma vida que agrada a Deus.' },
+                { title: 'Transborda', icon: '🌊', verse: '2 Coríntios 9:8', description: 'A graça não é limitada ou escassa — ela transborda! Onde o pecado aumentou, a graça superabundou.' },
+                { title: 'Adota', icon: '👨‍👩‍👧', verse: 'João 1:12', description: 'Não somos filhos de Deus por merecimento, nascimento natural ou religiosidade — somos adotados por graça.' },
+                { title: 'Fortalece', icon: '💪', verse: '2 Timóteo 2:1', description: 'A vida cristã exige força espiritual, e essa força vem da graça. Jesus mesmo nos convida a depender da Sua suficiência.' },
+                { title: 'Dá Vitória', icon: '�', verse: 'Romanos 8:37', description: 'A graça não apenas nos salva — ela nos capacita a vencer o mundo, o pecado e o diabo. Vivemos pela graça e nela triunfamos.' },
+                { title: 'É para Todos', icon: '🌍', verse: 'Tito 2:11', description: 'A graça é inclusiva e universal — está disponível a todas as pessoas que crerem, sem acepção.' },
+                { title: 'Não Decepciona', icon: '⚓', verse: 'Romanos 1:16', description: 'A graça está no coração do evangelho — e o evangelho é poder de Deus para transformar vidas. Quem confia nessa graça, não será envergonhado.' },
+                { title: 'Transforma', icon: '🦋', verse: 'Tito 2:12', description: 'A graça não nos deixa como estamos. Ela nos educa, corrige, molda e nos transforma à imagem de Cristo.' }
+            ];
+
+            const cardsContainer = document.getElementById('cards-container');
+            const detailsPanel = document.getElementById('details-panel');
+            const header = document.getElementById('main-header'); // Get the header element
+            let activeCard = null;
+
+            graceData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'card bg-white p-4 rounded-lg shadow-md cursor-pointer text-center border-2 border-transparent';
+                card.innerHTML = `<div class="text-4xl mb-2">${item.icon}</div><h4 class="font-semibold">${item.title}</h4>`;
+                
+                card.addEventListener('click', () => {
+                    if (activeCard) {
+                        activeCard.classList.remove('active');
+                    }
+                    card.classList.add('active');
+                    activeCard = card;
+
+                    detailsPanel.innerHTML = `
+                        <h3 class="text-2xl font-bold text-amber-700 mb-2">${item.title}</h3>
+                        <p class="text-gray-700 mb-4">${item.description}</p>
+                        <blockquote class="border-l-4 border-amber-500 pl-4 italic text-gray-600">
+                            ${item.verse}
+                        </blockquote>
+                    `;
+                    // Calculate offset to account for the fixed header
+                    const headerOffset = header.offsetHeight + 20; // Add some extra padding
+                    const elementPosition = detailsPanel.getBoundingClientRect().top + window.pageYOffset;
+                    const offsetPosition = elementPosition - headerOffset;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+                });
+                cardsContainer.appendChild(card);
+            });
+
+            const ctx = document.getElementById('graceComparisonChart').getContext('2d');
+            const graceComparisonChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Abrangência', 'Efeito', 'Base', 'Custo'],
+                    datasets: [{
+                        label: 'Graça de Deus',
+                        data: [10, 10, 10, 10],
+                        backgroundColor: 'rgba(217, 119, 6, 0.7)',
+                        borderColor: 'rgba(217, 119, 6, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'Perdão Humano (Presidencial)',
+                        data: [2, 4, 6, 1],
+                        backgroundColor: 'rgba(3, 105, 161, 0.7)',
+                        borderColor: 'rgba(3, 105, 161, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            display: false,
+                        },
+                        y: {
+                           ticks: {
+                               font: {
+                                   size: 14,
+                                   weight: 'bold'
+                               }
+                           }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const datasetLabel = context.dataset.label || '';
+                                    const value = context.raw;
+                                    let details = '';
+                                    if (datasetLabel.includes('Deus')) {
+                                        if (context.label === 'Abrangência') details = 'Para todos que crerem';
+                                        if (context.label === 'Efeito') details = 'Apaga o pecado e restaura';
+                                        if (context.label === 'Base') details = 'Amor e justiça de Deus';
+                                        if (context.label === 'Custo') details = 'Altíssimo: a vida de Cristo';
+                                    } else {
+                                        if (context.label === 'Abrangência') details = 'Pessoa específica';
+                                        if (context.label === 'Efeito') details = 'Extingue a pena, não o crime';
+                                        if (context.label === 'Base') details = 'Lei humana (Constituição)';
+                                        if (context.label === 'Custo') details = 'Nenhum para quem concede';
+                                    }
+                                    return `${datasetLabel}: ${details}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Select only internal navigation links, excluding external ones
+            const navLinks = document.querySelectorAll('.nav-link'); 
+            const sections = document.querySelectorAll('section');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 60) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+            
+            navLinks.forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
